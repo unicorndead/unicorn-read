@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DEAD UNICORN — Новогодний Адвент</title>
+  <style>
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: #141414; /* тёмный фон, чтобы хорошо сливался с фоном логотипа */
+      color: #fff;
+      font-family: system-ui, -apple-system, sans-serif;
+      padding: 20px 0;
+      box-sizing: border-box;
+    }
+
+    /* Шапка с логотипом */
+    .header {
+      text-align: center;
+      margin-bottom: 32px;
+      padding: 0 16px;
+    }
+
+    .logo {
+      max-width: 240px;
+      width: 100%;
+      height: auto;
+      display: block;
+      margin: 0 auto 10px;
+    }
+
+    .page-subtitle {
+      margin: 0;
+      font-size: 15px;
+      color: #b5b5c0;
+    }
+
+    /* Колесо */
+    .wheel-wrap {
+      position: relative;
+      width: 320px;
+      height: 320px;
+    }
+
+    .pointer {
+      position: absolute;
+      top: -18px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 0;
+      height: 0;
+      border-left: 16px solid transparent;
+      border-right: 16px solid transparent;
+      border-top: 30px solid #ffd166;
+      z-index: 10;
+      filter: drop-shadow(0 3px 6px rgba(0,0,0,0.5));
+    }
+
+    .wheel {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      border: 6px solid #fff;
+      box-sizing: border-box;
+      position: relative;
+      transition: transform 4.5s cubic-bezier(0.12, 0.85, 0.18, 1);
+      background: conic-gradient(
+        #e63946 0deg 51.43deg,
+        #f4a261 51.43deg 102.86deg,
+        #e9c46a 102.86deg 154.29deg,
+        #2a9d8f 154.29deg 205.71deg,
+        #457b9d 205.71deg 257.14deg,
+        #6d597a 257.14deg 308.57deg,
+        #b56576 308.57deg 360deg
+      );
+      box-shadow: 0 12px 35px rgba(0,0,0,0.6);
+    }
+
+    .label {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 40%;
+      text-align: right;
+      transform-origin: 0% 50%;
+      font-weight: bold;
+      font-size: 20px;
+      color: #fff;
+      text-shadow: 0 1px 4px rgba(0,0,0,0.6);
+      pointer-events: none;
+    }
+
+    .spin-btn {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 84px;
+      height: 84px;
+      border-radius: 50%;
+      border: 4px solid #fff;
+      background: #141414;
+      color: #fff;
+      font-weight: bold;
+      font-size: 14px;
+      cursor: pointer;
+      z-index: 5;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+    }
+    .spin-btn:hover { background: #26262f; }
+    .spin-btn:disabled { opacity: 0.6; cursor: default; }
+
+    /* Всплывающее окно */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 10, 14, 0.82);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+    .modal-overlay.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal-card {
+      position: relative;
+      background: #1e1e24;
+      border: 2px solid rgba(255, 255, 255, 0.15);
+      border-radius: 20px;
+      max-width: 380px;
+      width: 100%;
+      padding: 20px;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.7);
+      transform: scale(0.85);
+      transition: transform 0.3s ease;
+    }
+    .modal-overlay.open .modal-card {
+      transform: scale(1);
+    }
+
+    .close-btn {
+      position: absolute;
+      top: 12px;
+      right: 14px;
+      background: rgba(255, 255, 255, 0.12);
+      border: none;
+      color: #fff;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      font-size: 20px;
+      line-height: 1;
+      cursor: pointer;
+    }
+    .close-btn:hover { background: rgba(255, 255, 255, 0.25); }
+
+    .modal-title {
+      font-size: 18px;
+      font-weight: bold;
+      margin: 0 0 14px;
+      color: #ffd166;
+    }
+
+    .modal-media img,
+    .modal-media video {
+      width: 100%;
+      max-height: 60vh;
+      object-fit: contain;
+      border-radius: 12px;
+      background: #111;
+      display: block;
+      margin: 0 auto 14px;
+    }
+
+    .modal-text {
+      font-size: 15px;
+      line-height: 1.45;
+      color: #eef1f7;
+      margin: 0;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <!-- Если у logo другое расширение (например .jpg), поменяй здесь -->
+    <img src="logo.png" alt="DEAD UNICORN" class="logo" />
+    <p class="page-subtitle">Крути колесо и получай совет на сегодня</p>
+  </div>
+
+  <div class="wheel-wrap">
+    <div class="pointer"></div>
+    <div class="wheel" id="wheel"></div>
+    <button class="spin-btn" id="spinBtn">Крутить</button>
+  </div>
+
+  <div class="modal-overlay" id="modal">
+    <div class="modal-card">
+      <button class="close-btn" id="closeBtn" aria-label="Закрыть">&times;</button>
+      <div class="modal-title" id="modalTitle"></div>
+      <div class="modal-media" id="modalMedia"></div>
+      <p class="modal-text" id="modalText"></p>
+    </div>
+  </div>
+
+  <script>
+    // Если у файлов n1..n7 другое расширение (например .png или .webp), поменяй его здесь
+    const tips = [
+      {
+        title: "Сектор 1",
+        type: "image",
+        src: "n1.jpg",
+        text: "Сегодня отличный день для новой главы!"
+      },
+      {
+        title: "Сектор 2",
+        type: "image",
+        src: "n2.jpg",
+        text: "Не забудь выпить тёплый чай и отдохнуть."
+      },
+      {
+        title: "Сектор 3",
+        type: "image",
+        src: "n3.jpg",
+        text: "Улыбнись — твой любимый персонаж тобой гордится!"
+      },
+      {
+        title: "Сектор 4",
+        type: "image",
+        src: "n4.jpg",
+        text: "Сделай паузу на 10 минут без экрана."
+      },
+      {
+        title: "Сектор 5",
+        type: "image",
+        src: "n5.jpg",
+        text: "Скоро выйдет что-то очень приятное."
+      },
+      {
+        title: "Сектор 6",
+        type: "image",
+        src: "n6.jpg",
+        text: "Побалуй себя вкусняшкой сегодня."
+      },
+      {
+        title: "Сектор 7",
+        type: "image",
+        src: "n7.jpg",
+        text: "Верь в себя так же, как главный герой!"
+      }
+    ];
+
+    const wheel = document.getElementById('wheel');
+    const spinBtn = document.getElementById('spinBtn');
+    const modal = document.getElementById('modal');
+    const closeBtn = document.getElementById('closeBtn');
+    const modalTitle = document.getElementById('modalTitle');
+    const modalMedia = document.getElementById('modalMedia');
+    const modalText = document.getElementById('modalText');
+
+    const count = tips.length;
+    const sectorAngle = 360 / count;
+
+    for (let i = 0; i < count; i++) {
+      const label = document.createElement('div');
+      label.className = 'label';
+      const angle = i * sectorAngle + sectorAngle / 2 - 90;
+      label.style.transform = `translateY(-50%) rotate(${angle}deg)`;
+      label.textContent = i + 1;
+      wheel.appendChild(label);
+    }
+
+    function openModal(item) {
+      modalTitle.textContent = item.title;
+      modalText.textContent = item.text;
+      modalMedia.innerHTML = '';
+
+      if (item.type === 'video') {
+        const video = document.createElement('video');
+        video.src = item.src;
+        video.controls = true;
+        video.autoplay = true;
+        video.playsInline = true;
+        modalMedia.appendChild(video);
+      } else {
+        const img = document.createElement('img');
+        img.src = item.src;
+        img.alt = item.title;
+        modalMedia.appendChild(img);
+      }
+
+      modal.classList.add('open');
+    }
+
+    function closeModal() {
+      modal.classList.remove('open');
+      const video = modalMedia.querySelector('video');
+      if (video) video.pause();
+    }
+
+    closeBtn.addEventListener('click', closeModal);
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) closeModal();
+    });
+
+    let currentRotation = 0;
+
+    spinBtn.addEventListener('click', () => {
+      spinBtn.disabled = true;
+
+      const winnerIndex = Math.floor(Math.random() * count);
+      const extraSpins = 5 * 360;
+      const targetAngle = 360 - (winnerIndex * sectorAngle + sectorAngle / 2);
+      const nextRotation = currentRotation + extraSpins + ((targetAngle - (currentRotation % 360) + 360) % 360);
+
+      currentRotation = nextRotation;
+      wheel.style.transform = `rotate(${currentRotation}deg)`;
+
+      setTimeout(() => {
+        openModal(tips[winnerIndex]);
+        spinBtn.disabled = false;
+      }, 4500);
+    });
+  </script>
+</body>
+</html>
