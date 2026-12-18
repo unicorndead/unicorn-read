@@ -86,4 +86,367 @@
       top: 50%;
       left: 50%;
       width: 10px;
-      height: 10
+      height: 10px;
+      margin: -5px;
+      border-radius: 50%;
+      animation: twinkle 1.6s infinite alternate ease-in-out;
+    }
+
+    .wheel-wrap.spinning .bulb {
+      animation-duration: 0.35s;
+    }
+
+    @keyframes twinkle {
+      0% { opacity: 0.35; transform: scale(0.85); filter: brightness(0.85); }
+      100% { opacity: 1; transform: scale(1.25); filter: brightness(1.4); }
+    }
+
+    .pointer {
+      position: absolute;
+      top: -26px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 0;
+      height: 0;
+      border-left: 16px solid transparent;
+      border-right: 16px solid transparent;
+      border-top: 30px solid #ffd166;
+      z-index: 20;
+      filter: drop-shadow(0 3px 6px rgba(0,0,0,0.6));
+    }
+
+    .wheel {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      border: 6px solid #fff;
+      position: relative;
+      transition: transform 4.5s cubic-bezier(0.12, 0.85, 0.18, 1);
+      background: conic-gradient(
+        #e63946 0deg 51.43deg,
+        #f4a261 51.43deg 102.86deg,
+        #e9c46a 102.86deg 154.29deg,
+        #2a9d8f 154.29deg 205.71deg,
+        #457b9d 205.71deg 257.14deg,
+        #6d597a 257.14deg 308.57deg,
+        #b56576 308.57deg 360deg
+      );
+      box-shadow: 0 12px 35px rgba(0,0,0,0.6);
+      z-index: 5;
+    }
+
+    .label {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 40%;
+      text-align: right;
+      transform-origin: 0% 50%;
+      font-weight: 800;
+      font-size: 22px;
+      color: #fff;
+      text-shadow: 0 2px 5px rgba(0,0,0,0.75);
+      pointer-events: none;
+      z-index: 7;
+    }
+
+    .spin-btn {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 88px;
+      height: 88px;
+      border-radius: 50%;
+      border: 4px solid #fff;
+      background: #141414;
+      color: #fff;
+      font-weight: 800;
+      font-size: 16px;
+      letter-spacing: 0.4px;
+      cursor: pointer;
+      z-index: 12;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.55);
+      transition: transform 0.15s ease, background 0.2s ease;
+    }
+    .spin-btn:hover {
+      background: #26262f;
+      transform: translate(-50%, -50%) scale(1.05);
+    }
+    .spin-btn:active {
+      transform: translate(-50%, -50%) scale(0.95);
+    }
+    .spin-btn:disabled {
+      opacity: 0.7;
+      cursor: default;
+      transform: translate(-50%, -50%);
+    }
+
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 10, 14, 0.82);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+    .modal-overlay.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal-card {
+      position: relative;
+      background: #1e1e24;
+      border: 2px solid rgba(255, 255, 255, 0.15);
+      border-radius: 20px;
+      max-width: 380px;
+      width: 100%;
+      padding: 20px;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.7);
+      transform: scale(0.85);
+      transition: transform 0.3s ease;
+    }
+    .modal-overlay.open .modal-card {
+      transform: scale(1);
+    }
+
+    .close-btn {
+      position: absolute;
+      top: 12px;
+      right: 14px;
+      background: rgba(255, 255, 255, 0.12);
+      border: none;
+      color: #fff;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      font-size: 20px;
+      line-height: 1;
+      cursor: pointer;
+    }
+    .close-btn:hover { background: rgba(255, 255, 255, 0.25); }
+
+    .modal-title {
+      font-size: 18px;
+      font-weight: bold;
+      margin: 0 0 14px;
+      color: #ffd166;
+    }
+
+    .modal-media img,
+    .modal-media video {
+      width: 100%;
+      max-height: 60vh;
+      object-fit: contain;
+      border-radius: 12px;
+      background: #111;
+      display: block;
+      margin: 0 auto 14px;
+    }
+
+    .modal-text {
+      font-size: 15px;
+      line-height: 1.45;
+      color: #eef1f7;
+      margin: 0;
+    }
+  </style>
+</head>
+<body>
+
+  <canvas id="snowCanvas"></canvas>
+
+  <div class="app" id="app">
+    <div class="header">
+      <img src="logo.png" alt="DEAD UNICORN" class="logo" id="logoImg" />
+      <p class="page-subtitle">Жми на кнопку и получай совет на сегодня</p>
+    </div>
+
+    <div class="wheel-wrap" id="wheelWrap">
+      <div class="lights-ring" id="lightsRing"></div>
+      <div class="pointer"></div>
+      <div class="wheel" id="wheel"></div>
+      <button class="spin-btn" id="spinBtn">Жмяк!</button>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="modal">
+    <div class="modal-card">
+      <button class="close-btn" id="closeBtn" aria-label="Закрыть">&times;</button>
+      <div class="modal-title" id="modalTitle"></div>
+      <div class="modal-media" id="modalMedia"></div>
+      <p class="modal-text" id="modalText"></p>
+    </div>
+  </div>
+
+  <script>
+    const bulbColors = ['#ff4d5a', '#ffd166', '#4ade80', '#38bdf8', '#f472b6'];
+
+    const tips = [
+      { title: "Сектор 1", type: "image", src: "n1.jpg", text: "Сегодня отличный день для новой главы!" },
+      { title: "Сектор 2", type: "image", src: "n2.jpg", text: "Не забудь выпить тёплый чай и отдохнуть." },
+      { title: "Сектор 3", type: "image", src: "n3.jpg", text: "Улыбнись — твой любимый персонаж тобой гордится!" },
+      { title: "Сектор 4", type: "image", src: "n4.jpg", text: "Сделай паузу на 10 минут без экрана." },
+      { title: "Сектор 5", type: "image", src: "n5.jpg", text: "Скоро выйдет что-то очень приятное." },
+      { title: "Сектор 6", type: "image", src: "n6.jpg", text: "Побалуй себя вкусняшкой сегодня." },
+      { title: "Сектор 7", type: "image", src: "n7.jpg", text: "Верь в себя так же, как главный герой!" }
+    ];
+
+    const wheelWrap = document.getElementById('wheelWrap');
+    const wheel = document.getElementById('wheel');
+    const spinBtn = document.getElementById('spinBtn');
+    const modal = document.getElementById('modal');
+    const closeBtn = document.getElementById('closeBtn');
+    const modalTitle = document.getElementById('modalTitle');
+    const modalMedia = document.getElementById('modalMedia');
+    const modalText = document.getElementById('modalText');
+
+    // Цифры 1..7 на секторах
+    const count = tips.length;
+    const sectorAngle = 360 / count;
+    for (let i = 0; i < count; i++) {
+      const label = document.createElement('div');
+      label.className = 'label';
+      const angle = i * sectorAngle + sectorAngle / 2 - 90;
+      label.style.transform = `translateY(-50%) rotate(${angle}deg)`;
+      label.textContent = i + 1;
+      wheel.appendChild(label);
+    }
+
+    // Гирлянда вокруг колеса
+    const lightsRing = document.getElementById('lightsRing');
+    const bulbCount = 28;
+    const radius = 172;
+    for (let i = 0; i < bulbCount; i++) {
+      const bulb = document.createElement('div');
+      bulb.className = 'bulb';
+      const angle = (i / bulbCount) * 360;
+      const color = bulbColors[i % bulbColors.length];
+      bulb.style.background = color;
+      bulb.style.boxShadow = `0 0 8px ${color}, 0 0 14px ${color}`;
+      bulb.style.transform = `rotate(${angle}deg) translate(${radius}px) rotate(-${angle}deg)`;
+      bulb.style.animationDelay = `${(i % 5) * 0.25}s`;
+      lightsRing.appendChild(bulb);
+    }
+
+    // Снег
+    try {
+      const snowCanvas = document.getElementById('snowCanvas');
+      const ctx = snowCanvas.getContext('2d');
+      let flakes = [];
+
+      function resizeSnow() {
+        snowCanvas.width = window.innerWidth;
+        snowCanvas.height = window.innerHeight;
+      }
+      resizeSnow();
+      window.addEventListener('resize', resizeSnow);
+
+      for (let i = 0; i < 60; i++) {
+        flakes.push({
+          x: Math.random() * snowCanvas.width,
+          y: Math.random() * snowCanvas.height,
+          r: Math.random() * 2.5 + 1,
+          speed: Math.random() * 0.9 + 0.35,
+          drift: Math.random() * 0.6 - 0.3,
+          opacity: Math.random() * 0.55 + 0.25
+        });
+      }
+
+      function drawSnow() {
+        ctx.clearRect(0, 0, snowCanvas.width, snowCanvas.height);
+        for (const f of flakes) {
+          ctx.beginPath();
+          ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(255, 255, 255, ${f.opacity})`;
+          ctx.fill();
+          f.y += f.speed;
+          f.x += f.drift;
+          if (f.y > snowCanvas.height) { f.y = -5; f.x = Math.random() * snowCanvas.width; }
+          if (f.x > snowCanvas.width) f.x = 0;
+          if (f.x < 0) f.x = snowCanvas.width;
+        }
+        requestAnimationFrame(drawSnow);
+      }
+      drawSnow();
+    } catch (e) {}
+
+    function launchConfetti() {
+      try {
+        if (typeof confetti !== 'function') return;
+        confetti({
+          particleCount: 110,
+          spread: 80,
+          origin: { y: 0.6 },
+          colors: bulbColors,
+          zIndex: 200
+        });
+      } catch (e) {}
+    }
+
+    function openModal(item) {
+      modalTitle.textContent = item.title;
+      modalText.textContent = item.text;
+      modalMedia.innerHTML = '';
+
+      if (item.type === 'video') {
+        const video = document.createElement('video');
+        video.src = item.src;
+        video.controls = true;
+        video.autoplay = true;
+        video.playsInline = true;
+        modalMedia.appendChild(video);
+      } else {
+        const img = document.createElement('img');
+        img.src = item.src;
+        img.alt = item.title;
+        modalMedia.appendChild(img);
+      }
+
+      modal.classList.add('open');
+      launchConfetti();
+    }
+
+    function closeModal() {
+      modal.classList.remove('open');
+      const video = modalMedia.querySelector('video');
+      if (video) video.pause();
+    }
+
+    closeBtn.addEventListener('click', closeModal);
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) closeModal();
+    });
+
+    let currentRotation = 0;
+
+    spinBtn.addEventListener('click', () => {
+      spinBtn.disabled = true;
+      wheelWrap.classList.add('spinning');
+
+      const spinDuration = 4500;
+      const winnerIndex = Math.floor(Math.random() * count);
+      const extraSpins = 5 * 360;
+      const targetAngle = 360 - (winnerIndex * sectorAngle + sectorAngle / 2);
+      const nextRotation = currentRotation + extraSpins + ((targetAngle - (currentRotation % 360) + 360) % 360);
+
+      currentRotation = nextRotation;
+      wheel.style.transform = `rotate(${currentRotation}deg)`;
+
+      setTimeout(() => {
+        wheelWrap.classList.remove('spinning');
+        openModal(tips[winnerIndex]);
+        spinBtn.disabled = false;
+      }, spinDuration);
+    });
+  </script>
+</body>
+</html>
