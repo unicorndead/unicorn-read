@@ -299,8 +299,8 @@
   </div>
 
   <script>
-    // Поставь true, когда закончишь тест (1 крутка в день для этой страницы)
-    const LIMIT_ONE_SPIN = false;
+    // Лимит: 1 крутка для этой страницы
+    const LIMIT_ONE_SPIN = true;
     const STORAGE_KEY = "advent_spin_2026-12-21";
 
     const items = [
@@ -400,23 +400,25 @@
       snow.appendChild(flake);
     }
 
-    function checkSavedSpin() {
-      if (!LIMIT_ONE_SPIN) return;
-      if (localStorage.getItem(STORAGE_KEY) !== null) {
-        hintMsg.textContent = "Сегодня ты уже крутил(а) колесо! Приходи завтра.";
-      }
-    }
-    checkSavedSpin();
-
-    let currentRotation = 0;
-    let isSpinning = false;
-
     function showResult(index) {
       const item = items[index];
       modalMedia.innerHTML = '<img src="' + item.src + '" alt="Совет дня" />';
       modalText.textContent = item.text;
       modalOverlay.classList.add("active");
     }
+
+    function checkSavedSpin() {
+      if (!LIMIT_ONE_SPIN) return;
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved !== null) {
+        hintMsg.textContent = "Ты уже крутил(а) это колесо! Вот твой совет.";
+        showResult(parseInt(saved, 10));
+      }
+    }
+    checkSavedSpin();
+
+    let currentRotation = 0;
+    let isSpinning = false;
 
     spinBtn.addEventListener("click", function () {
       if (isSpinning) return;
@@ -447,7 +449,7 @@
         spinBtn.disabled = false;
         if (LIMIT_ONE_SPIN) {
           localStorage.setItem(STORAGE_KEY, String(chosenIndex));
-          checkSavedSpin();
+          hintMsg.textContent = "Ты уже крутил(а) это колесо! Вот твой совет.";
         }
         launchConfetti();
         showResult(chosenIndex);
