@@ -3,449 +3,333 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>DEAD UNICORN — Новогодний Адвент</title>
-  <link rel="preload" as="image" href="logo.png" />
-  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <title>Новогодний Адвент</title>
   <style>
-    * { box-sizing: border-box; }
-    html, body {
+    :root {
+      --bg-top: #0c1f3d;
+      --bg-bottom: #163a66;
+      --accent: #ffd166;
+      --accent-hover: #ffdf8c;
+      --text: #f4f7fb;
+      --card-bg: #112a4d;
+    }
+
+    * {
+      box-sizing: border-box;
       margin: 0;
       padding: 0;
-      width: 100%;
-      min-height: 100vh;
-      background: #4e639e;
-      color: #fff;
-      font-family: system-ui, -apple-system, sans-serif;
-      overflow-x: hidden;
     }
 
     body {
+      min-height: 100vh;
+      background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: center;
-      padding: 24px 16px;
+      overflow-x: hidden;
+      position: relative;
+      padding-bottom: 40px;
     }
 
-    #snowCanvas {
+    /* Гирлянда */
+    .garland {
       position: fixed;
-      inset: 0;
+      top: 0;
+      left: 0;
       width: 100%;
-      height: 100%;
-      pointer-events: none;
-      z-index: 1;
-    }
-
-    .app {
-      position: relative;
-      z-index: 2;
-      width: 100%;
-      max-width: 420px;
+      height: 36px;
       display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      margin: 0 auto;
-    }
-
-    .header {
-      text-align: center;
-      margin-bottom: 42px;
-    }
-
-    .logo {
-      max-width: 240px;
-      width: 100%;
-      height: auto;
-      display: block;
-      margin: 0 auto 10px;
-    }
-
-    .page-subtitle {
-      margin: 0;
-      font-size: 15px;
-      color: #b5b5c0;
-    }
-
-    .wheel-wrap {
-      position: relative;
-      width: 320px;
-      height: 320px;
-      margin: 0 auto;
-    }
-
-    .lights-ring {
-      position: absolute;
-      inset: 0;
+      justify-content: space-around;
+      align-items: flex-start;
       pointer-events: none;
-      z-index: 15;
+      z-index: 20;
+      border-top: 2px solid rgba(255, 255, 255, 0.25);
     }
 
     .bulb {
-      position: absolute;
-      top: 50%;
-      left: 50%;
-      width: 10px;
-      height: 10px;
-      margin: -5px;
-      border-radius: 50%;
-      animation: twinkle 1.6s infinite alternate ease-in-out;
+      width: 12px;
+      height: 18px;
+      border-radius: 50% 50% 50% 50% / 40% 40% 60% 60%;
+      margin-top: -2px;
+      animation: twinkle 1.8s infinite alternate;
     }
-
-    .wheel-wrap.spinning .bulb {
-      animation-duration: 0.35s;
-    }
+    .bulb:nth-child(4n+1) { background: #ff6b6b; box-shadow: 0 0 12px #ff6b6b; animation-delay: 0s; }
+    .bulb:nth-child(4n+2) { background: #ffd166; box-shadow: 0 0 12px #ffd166; animation-delay: 0.4s; }
+    .bulb:nth-child(4n+3) { background: #4ecdc4; box-shadow: 0 0 12px #4ecdc4; animation-delay: 0.8s; }
+    .bulb:nth-child(4n+4) { background: #9bf6ff; box-shadow: 0 0 12px #9bf6ff; animation-delay: 1.2s; }
 
     @keyframes twinkle {
-      0% { opacity: 0.35; filter: brightness(0.85); }
-      100% { opacity: 1; filter: brightness(1.4); }
+      0% { opacity: 0.45; transform: scale(0.92); }
+      100% { opacity: 1; transform: scale(1.08); }
+    }
+
+    /* Снег */
+    .snow-container {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 1;
+    }
+
+    .snowflake {
+      position: absolute;
+      top: -10px;
+      color: #ffffff;
+      user-select: none;
+      opacity: 0.75;
+      animation: fall linear infinite;
+    }
+
+    @keyframes fall {
+      to {
+        transform: translateY(105vh) translateX(25px);
+      }
+    }
+
+    /* Основной контейнер */
+    .container {
+      position: relative;
+      z-index: 5;
+      width: 100%;
+      max-width: 480px;
+      padding: 54px 16px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 18px;
+    }
+
+    .logo {
+      width: 110px;
+      height: auto;
+      object-fit: contain;
+      filter: drop-shadow(0 4px 14px rgba(0, 0, 0, 0.35));
+    }
+
+    h1 {
+      font-size: 1.45rem;
+      line-height: 1.3;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+    }
+
+    .date-badge {
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      color: #dce9fa;
+    }
+
+    /* Колесо */
+    .wheel-wrapper {
+      position: relative;
+      width: 310px;
+      height: 310px;
+      margin: 6px auto 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
 
     .pointer {
       position: absolute;
-      top: -26px;
+      top: -14px;
       left: 50%;
       transform: translateX(-50%);
       width: 0;
       height: 0;
-      border-left: 16px solid transparent;
-      border-right: 16px solid transparent;
-      border-top: 30px solid #ffd166;
-      z-index: 20;
-      filter: drop-shadow(0 3px 6px rgba(0,0,0,0.6));
+      border-left: 14px solid transparent;
+      border-right: 14px solid transparent;
+      border-top: 26px solid var(--accent);
+      filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.45));
+      z-index: 10;
     }
 
-    .wheel {
+    #wheelCanvas {
       width: 100%;
       height: 100%;
       border-radius: 50%;
-      border: 6px solid #fff;
-      position: relative;
-      transition: transform 4.5s cubic-bezier(0.12, 0.85, 0.18, 1);
-      background: conic-gradient(
-        #e63946 0deg 51.43deg,
-        #f4a261 51.43deg 102.86deg,
-        #e9c46a 102.86deg 154.29deg,
-        #2a9d8f 154.29deg 205.71deg,
-        #457b9d 205.71deg 257.14deg,
-        #6d597a 257.14deg 308.57deg,
-        #b56576 308.57deg 360deg
-      );
-      box-shadow: 0 12px 35px rgba(0,0,0,0.6);
-      z-index: 5;
-    }
-
-    .label {
-      position: absolute;
-      top: 50%;
-      left: 50%;
-      width: 40%;
-      text-align: right;
-      transform-origin: 0% 50%;
-      font-weight: 800;
-      font-size: 22px;
-      color: #fff;
-      text-shadow: 0 2px 5px rgba(0,0,0,0.75);
-      pointer-events: none;
-      z-index: 7;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45), 0 0 0 6px rgba(255, 255, 255, 0.2);
+      transition: transform 4.2s cubic-bezier(0.17, 0.67, 0.18, 0.99);
     }
 
     .spin-btn {
-      position: absolute;
-      top: 50%;
-      left: 50%;
-      transform: translate(-50%, -50%);
-      width: 88px;
-      height: 88px;
-      border-radius: 50%;
-      border: 4px solid #fff;
-      background: #141414;
-      color: #fff;
-      font-weight: 800;
-      font-size: 16px;
-      letter-spacing: 0.4px;
+      margin-top: 6px;
+      padding: 14px 40px;
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: #0b1c36;
+      background: var(--accent);
+      border: none;
+      border-radius: 999px;
       cursor: pointer;
-      z-index: 12;
-      box-shadow: 0 4px 15px rgba(0,0,0,0.55);
-      transition: transform 0.15s ease, background 0.2s ease;
-    }
-    .spin-btn:hover {
-      background: #26262f;
-      transform: translate(-50%, -50%) scale(1.05);
-    }
-    .spin-btn:active {
-      transform: translate(-50%, -50%) scale(0.95);
-    }
-    .spin-btn:disabled {
-      opacity: 0.7;
-      cursor: default;
-      transform: translate(-50%, -50%);
+      box-shadow: 0 6px 20px rgba(255, 209, 102, 0.4);
+      transition: transform 0.15s ease, background 0.2s ease, opacity 0.2s ease;
     }
 
+    .spin-btn:hover:not(:disabled) {
+      background: var(--accent-hover);
+      transform: translateY(-2px);
+    }
+
+    .spin-btn:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+
+    .spin-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .hint-msg {
+      font-size: 0.92rem;
+      color: #cfe0f5;
+      min-height: 20px;
+    }
+
+    /* Модальное окно */
     .modal-overlay {
       position: fixed;
       inset: 0;
-      background: rgba(10, 10, 14, 0.82);
+      background: rgba(6, 15, 30, 0.78);
       backdrop-filter: blur(4px);
-      display: flex;
+      display: none;
       align-items: center;
       justify-content: center;
       padding: 16px;
       z-index: 100;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.3s ease;
     }
-    .modal-overlay.open {
-      opacity: 1;
-      pointer-events: auto;
+
+    .modal-overlay.active {
+      display: flex;
     }
 
     .modal-card {
-      position: relative;
-      background: #1e1e24;
-      border: 2px solid rgba(255, 255, 255, 0.15);
+      background: var(--card-bg);
+      border: 1px solid rgba(255, 255, 255, 0.2);
       border-radius: 20px;
-      max-width: 380px;
       width: 100%;
-      padding: 20px;
+      max-width: 390px;
+      padding: 18px;
       text-align: center;
-      box-shadow: 0 20px 50px rgba(0,0,0,0.7);
-      transform: scale(0.85);
-      transition: transform 0.3s ease;
-    }
-    .modal-overlay.open .modal-card {
-      transform: scale(1);
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.55);
+      animation: popIn 0.28s ease-out;
     }
 
-    .close-btn {
-      position: absolute;
-      top: 12px;
-      right: 14px;
-      background: rgba(255, 255, 255, 0.12);
-      border: none;
-      color: #fff;
-      width: 32px;
-      height: 32px;
-      border-radius: 50%;
-      font-size: 20px;
-      line-height: 1;
-      cursor: pointer;
-    }
-    .close-btn:hover { background: rgba(255, 255, 255, 0.25); }
-
-    .modal-title {
-      font-size: 18px;
-      font-weight: bold;
-      margin: 0 0 14px;
-      color: #ffd166;
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.9); }
+      to { opacity: 1; transform: scale(1); }
     }
 
-    .modal-media img,
-    .modal-media video {
+    .modal-media {
       width: 100%;
-      max-height: 60vh;
+      aspect-ratio: 4 / 5;
+      border-radius: 14px;
+      overflow: hidden;
+      background: #0a182e;
+      margin-bottom: 14px;
+    }
+
+    .modal-media img {
+      width: 100%;
+      height: 100%;
       object-fit: cover;
-      border-radius: 12px;
       display: block;
-      margin: 0 auto 14px;
     }
 
     .modal-text {
-      font-size: 15px;
+      font-size: 1.02rem;
       line-height: 1.45;
-      color: #eef1f7;
-      margin: 0;
+      color: #f4f7fb;
+      margin-bottom: 16px;
+    }
+
+    .close-btn {
+      padding: 10px 26px;
+      border-radius: 999px;
+      border: none;
+      background: rgba(255, 255, 255, 0.16);
+      color: #ffffff;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .close-btn:hover {
+      background: rgba(255, 255, 255, 0.26);
+    }
+
+    /* Конфетти */
+    #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 150;
     }
   </style>
 </head>
 <body>
+  <div class="garland" id="garland"></div>
+  <div class="snow-container" id="snow"></div>
+  <canvas id="confettiCanvas"></canvas>
 
-  <canvas id="snowCanvas"></canvas>
+  <main class="container">
+    <img src="logo.png" alt="Логотип" class="logo" />
+    <h1>Новогоднее колесо советов</h1>
+    <div class="date-badge" id="dateBadge">Загрузка…</div>
 
-  <div class="app" id="app">
-    <div class="header">
-      <img src="logo.png" alt="DEAD UNICORN" class="logo" id="logoImg" />
-      <p class="page-subtitle">Жми на кнопку и получай совет на сегодня</p>
-    </div>
-
-    <div class="wheel-wrap" id="wheelWrap">
-      <div class="lights-ring" id="lightsRing"></div>
+    <div class="wheel-wrapper">
       <div class="pointer"></div>
-      <div class="wheel" id="wheel"></div>
-      <button class="spin-btn" id="spinBtn">Жмяк!</button>
+      <canvas id="wheelCanvas" width="400" height="400"></canvas>
     </div>
-  </div>
 
-  <div class="modal-overlay" id="modal">
+    <button class="spin-btn" id="spinBtn">Жмяк!</button>
+    <p class="hint-msg" id="hintMsg"></p>
+  </main>
+
+  <div class="modal-overlay" id="modalOverlay">
     <div class="modal-card">
-      <button class="close-btn" id="closeBtn" aria-label="Закрыть">&times;</button>
-      <div class="modal-title" id="modalTitle"></div>
       <div class="modal-media" id="modalMedia"></div>
       <p class="modal-text" id="modalText"></p>
+      <button class="close-btn" id="closeModalBtn">Закрыть</button>
     </div>
   </div>
 
   <script>
-    const bulbColors = ['#ff4d5a', '#ffd166', '#4ade80', '#38bdf8', '#f472b6'];
+    // Поставь true, когда закончишь тестирование и захочешь включить лимит "1 крутка в день"
+    const LIMIT_ONE_SPIN = false;
 
-    const tips = [
-      { title: "Сектор 1", type: "image", src: "n1.jpg", text: "Сегодня отличный день для новой главы!" },
-      { title: "Сектор 2", type: "image", src: "n2.jpg", text: "Не забудь выпить тёплый чай и отдохнуть." },
-      { title: "Сектор 3", type: "image", src: "n3.jpg", text: "Улыбнись — твой любимый персонаж тобой гордится!" },
-      { title: "Сектор 4", type: "image", src: "n4.jpg", text: "Сделай паузу на 10 минут без экрана." },
-      { title: "Сектор 5", type: "image", src: "n5.jpg", text: "Скоро выйдет что-то очень приятное." },
-      { title: "Сектор 6", type: "image", src: "n6.jpg", text: "Побалуй себя вкусняшкой сегодня." },
-      { title: "Сектор 7", type: "image", src: "n7.jpg", text: "Верь в себя так же, как главный герой!" }
+    // Данные по дням
+    const daysData = {
+      "2026-12-21": [
+        { type: "image", src: "2026-12-21/a1.jpg", text: 'Кайден из манхвы "Меморандум эспера s-ранга" советует вам сегодня позвонить своим любимкам.' },
+        { type: "image", src: "2026-12-21/a2.jpg", text: 'Начальник из манхвы "Вредная, но достойная цена" советует вам сегодня следить, чтобы другие не наделали ошибок' },
+        { type: "image", src: "2026-12-21/a3.jpg", text: 'Квон Ноа из манхвы "Шанс" советует вам сегодня найти поддержку в сложном деле' },
+        { type: "image", src: "2026-12-21/a4.jpeg", text: 'Ло Янци из манхвы "Господин Сюй из кофейни" советует вам сегодня внимательно обдумывать свои ответы' },
+        { type: "image", src: "2026-12-21/a5.jpg", text: 'Со О из манхвы "Полетели, Бэби?" советует вам сегодня устроить посиделки дома' },
+        { type: "image", src: "2026-12-21/a6.jpg", text: 'Лапироса из манхвы "Лапироса из музея" советует вам сегодня не отказывать себе в желаниях' },
+        { type: "image", src: "2026-12-21/a7.jpeg", text: 'Кук из манхвы "Идеал" советует вам подкачаться!' }
+      ]
+      // Сюда будем добавлять следующие дни ("2026-12-22", "2026-12-23" ...)
+    };
+
+    const sectorColors = [
+      "#235789", "#3274a6", "#1e4b75", "#3f88c5", "#2a628f", "#1a4369", "#468faf"
     ];
 
-    const wheelWrap = document.getElementById('wheelWrap');
-    const wheel = document.getElementById('wheel');
-    const spinBtn = document.getElementById('spinBtn');
-    const modal = document.getElementById('modal');
-    const closeBtn = document.getElementById('closeBtn');
-    const modalTitle = document.getElementById('modalTitle');
-    const modalMedia = document.getElementById('modalMedia');
-    const modalText = document.getElementById('modalText');
+    function getTodayKey() {
+      const params = new URLSearchParams(window.location.search);
+      const testDate = params.get("date");
+      if (testDate && daysData[testDate]) return testDate;
 
-    // Цифры 1..7 на секторах
-    const count = tips.length;
-    const sectorAngle = 360 / count;
-    for (let i = 0; i < count; i++) {
-      const label = document.createElement('div');
-      label.className = 'label';
-      const angle = i * sectorAngle + sectorAngle / 2 - 90;
-      label.style.transform = `translateY(-50%) rotate(${angle}deg)`;
-      label.textContent = i + 1;
-      wheel.appendChild(label);
-    }
-
-    // Гирлянда вокруг колеса
-    const lightsRing = document.getElementById('lightsRing');
-    const bulbCount = 28;
-    const radius = 172;
-    for (let i = 0; i < bulbCount; i++) {
-      const bulb = document.createElement('div');
-      bulb.className = 'bulb';
-      const angle = (i / bulbCount) * 360;
-      const color = bulbColors[i % bulbColors.length];
-      bulb.style.background = color;
-      bulb.style.boxShadow = `0 0 8px ${color}, 0 0 14px ${color}`;
-      bulb.style.transform = `rotate(${angle}deg) translate(${radius}px) rotate(-${angle}deg)`;
-      bulb.style.animationDelay = `${(i % 5) * 0.25}s`;
-      lightsRing.appendChild(bulb);
-    }
-
-    // Снег
-    try {
-      const snowCanvas = document.getElementById('snowCanvas');
-      const ctx = snowCanvas.getContext('2d');
-      let flakes = [];
-
-      function resizeSnow() {
-        snowCanvas.width = window.innerWidth;
-        snowCanvas.height = window.innerHeight;
-      }
-      resizeSnow();
-      window.addEventListener('resize', resizeSnow);
-
-      for (let i = 0; i < 60; i++) {
-        flakes.push({
-          x: Math.random() * snowCanvas.width,
-          y: Math.random() * snowCanvas.height,
-          r: Math.random() * 2.5 + 1,
-          speed: Math.random() * 0.9 + 0.35,
-          drift: Math.random() * 0.6 - 0.3,
-          opacity: Math.random() * 0.55 + 0.25
-        });
-      }
-
-      function drawSnow() {
-        ctx.clearRect(0, 0, snowCanvas.width, snowCanvas.height);
-        for (const f of flakes) {
-          ctx.beginPath();
-          ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-          ctx.fillStyle = `rgba(255, 255, 255, ${f.opacity})`;
-          ctx.fill();
-          f.y += f.speed;
-          f.x += f.drift;
-          if (f.y > snowCanvas.height) { f.y = -5; f.x = Math.random() * snowCanvas.width; }
-          if (f.x > snowCanvas.width) f.x = 0;
-          if (f.x < 0) f.x = snowCanvas.width;
-        }
-        requestAnimationFrame(drawSnow);
-      }
-      drawSnow();
-    } catch (e) {}
-
-    function launchConfetti() {
-      try {
-        if (typeof confetti !== 'function') return;
-        confetti({
-          particleCount: 110,
-          spread: 80,
-          origin: { y: 0.6 },
-          colors: bulbColors,
-          zIndex: 200
-        });
-      } catch (e) {}
-    }
-
-    function openModal(item) {
-      modalTitle.textContent = item.title;
-      modalText.textContent = item.text;
-      modalMedia.innerHTML = '';
-
-      if (item.type === 'video') {
-        const video = document.createElement('video');
-        video.src = item.src;
-        video.controls = true;
-        video.autoplay = true;
-        video.playsInline = true;
-        modalMedia.appendChild(video);
-      } else {
-        const img = document.createElement('img');
-        img.src = item.src;
-        img.alt = item.title;
-        modalMedia.appendChild(img);
-      }
-
-      modal.classList.add('open');
-      launchConfetti();
-    }
-
-    function closeModal() {
-      modal.classList.remove('open');
-      const video = modalMedia.querySelector('video');
-      if (video) video.pause();
-    }
-
-    closeBtn.addEventListener('click', closeModal);
-    modal.addEventListener('click', (e) => {
-      if (e.target === modal) closeModal();
-    });
-
-    let currentRotation = 0;
-
-    spinBtn.addEventListener('click', () => {
-      spinBtn.disabled = true;
-      wheelWrap.classList.add('spinning');
-
-      const spinDuration = 4500;
-      const winnerIndex = Math.floor(Math.random() * count);
-      const extraSpins = 5 * 360;
-      const targetAngle = 360 - (winnerIndex * sectorAngle + sectorAngle / 2);
-      const nextRotation = currentRotation + extraSpins + ((targetAngle - (currentRotation % 360) + 360) % 360);
-
-      currentRotation = nextRotation;
-      wheel.style.transform = `rotate(${currentRotation}deg)`;
-
-      setTimeout(() => {
-        wheelWrap.classList.remove('spinning');
-        openModal(tips[winnerIndex]);
-        spinBtn.disabled = false;
-      }, spinDuration);
-    });
-  </script>
-</body>
-</html>
+      const d = new Date();
+      const y = d.getFullYear();
+      const m
