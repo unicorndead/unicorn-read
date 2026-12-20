@@ -95,23 +95,24 @@
       z-index: 5;
       width: 100%;
       max-width: 480px;
-      padding: 54px 16px 20px;
+      padding: 58px 16px 20px;
       display: flex;
       flex-direction: column;
       align-items: center;
       text-align: center;
-      gap: 18px;
+      gap: 16px;
     }
 
     .logo {
-      width: 110px;
+      width: 160px;
+      max-width: 60%;
       height: auto;
       object-fit: contain;
       filter: drop-shadow(0 4px 14px rgba(0, 0, 0, 0.35));
     }
 
     h1 {
-      font-size: 1.45rem;
+      font-size: 1.5rem;
       line-height: 1.3;
       font-weight: 700;
       letter-spacing: 0.2px;
@@ -122,16 +123,16 @@
       border: 1px solid rgba(255, 255, 255, 0.2);
       padding: 6px 14px;
       border-radius: 999px;
-      font-size: 0.9rem;
+      font-size: 0.92rem;
       color: #dce9fa;
     }
 
     /* Колесо */
     .wheel-wrapper {
       position: relative;
-      width: 310px;
-      height: 310px;
-      margin: 6px auto 0;
+      width: 320px;
+      height: 320px;
+      margin: 8px auto 0;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -157,11 +158,13 @@
       border-radius: 50%;
       box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45), 0 0 0 6px rgba(255, 255, 255, 0.2);
       transition: transform 4.2s cubic-bezier(0.17, 0.67, 0.18, 0.99);
+      display: block;
     }
 
     .spin-btn {
-      margin-top: 6px;
-      padding: 14px 40px;
+      display: inline-block;
+      margin: 10px auto 0;
+      padding: 14px 44px;
       font-size: 1.15rem;
       font-weight: 700;
       color: #0b1c36;
@@ -299,37 +302,4 @@
     <div class="modal-card">
       <div class="modal-media" id="modalMedia"></div>
       <p class="modal-text" id="modalText"></p>
-      <button class="close-btn" id="closeModalBtn">Закрыть</button>
-    </div>
-  </div>
-
-  <script>
-    // Поставь true, когда закончишь тестирование и захочешь включить лимит "1 крутка в день"
-    const LIMIT_ONE_SPIN = false;
-
-    // Данные по дням
-    const daysData = {
-      "2026-12-21": [
-        { type: "image", src: "2026-12-21/a1.jpg", text: 'Кайден из манхвы "Меморандум эспера s-ранга" советует вам сегодня позвонить своим любимкам.' },
-        { type: "image", src: "2026-12-21/a2.jpg", text: 'Начальник из манхвы "Вредная, но достойная цена" советует вам сегодня следить, чтобы другие не наделали ошибок' },
-        { type: "image", src: "2026-12-21/a3.jpg", text: 'Квон Ноа из манхвы "Шанс" советует вам сегодня найти поддержку в сложном деле' },
-        { type: "image", src: "2026-12-21/a4.jpeg", text: 'Ло Янци из манхвы "Господин Сюй из кофейни" советует вам сегодня внимательно обдумывать свои ответы' },
-        { type: "image", src: "2026-12-21/a5.jpg", text: 'Со О из манхвы "Полетели, Бэби?" советует вам сегодня устроить посиделки дома' },
-        { type: "image", src: "2026-12-21/a6.jpg", text: 'Лапироса из манхвы "Лапироса из музея" советует вам сегодня не отказывать себе в желаниях' },
-        { type: "image", src: "2026-12-21/a7.jpeg", text: 'Кук из манхвы "Идеал" советует вам подкачаться!' }
-      ]
-      // Сюда будем добавлять следующие дни ("2026-12-22", "2026-12-23" ...)
-    };
-
-    const sectorColors = [
-      "#235789", "#3274a6", "#1e4b75", "#3f88c5", "#2a628f", "#1a4369", "#468faf"
-    ];
-
-    function getTodayKey() {
-      const params = new URLSearchParams(window.location.search);
-      const testDate = params.get("date");
-      if (testDate && daysData[testDate]) return testDate;
-
-      const d = new Date();
-      const y = d.getFullYear();
-      const m
+      <button class="close-btn" id="close
