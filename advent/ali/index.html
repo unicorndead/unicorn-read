@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Новогодние предсказания — 2027</title>
+  <style>
+    :root {
+      --bg-top: #071426;
+      --bg-mid: #0e2647;
+      --bg-bottom: #183d6e;
+      --gold: #f0c96a;
+      --gold-dark: #c99a32;
+      --gold-light: #ffe7a3;
+      --text: #f7f3e8;
+      --card-bg: #0c1e38;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-mid) 50%, var(--bg-bottom) 100%);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      overflow-x: hidden;
+      position: relative;
+      padding-bottom: 40px;
+    }
+
+    /* Снег */
+    .snow-container {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 1;
+    }
+
+    .snowflake {
+      position: absolute;
+      top: -10px;
+      color: #fff6dc;
+      user-select: none;
+      opacity: 0.8;
+      animation: fall linear infinite;
+    }
+
+    @keyframes fall {
+      to {
+        transform: translateY(105vh) translateX(25px);
+      }
+    }
+
+    /* Основной контейнер */
+    .container {
+      position: relative;
+      z-index: 5;
+      width: 100%;
+      max-width: 480px;
+      padding: 36px 16px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 10px;
+    }
+
+    .title {
+      font-size: 1.75rem;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      background: linear-gradient(180deg, #fff1be 0%, var(--gold) 55%, var(--gold-dark) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 3px 10px rgba(0, 0, 0, 0.45));
+    }
+
+    .subtitle {
+      font-size: 1.02rem;
+      color: #dce6f5;
+      letter-spacing: 0.2px;
+    }
+
+    .year-badge {
+      background: rgba(240, 201, 106, 0.14);
+      border: 1px solid rgba(240, 201, 106, 0.5);
+      padding: 5px 18px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--gold-light);
+      margin-bottom: 10px;
+      letter-spacing: 0.8px;
+    }
+
+    /* Обёртка колеса с гирляндой вокруг */
+    .wheel-wrapper {
+      position: relative;
+      width: 320px;
+      height: 320px;
+      margin: 14px auto 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Гирлянда вокруг колеса */
+    .wheel-garland {
+      position: absolute;
+      inset: -18px;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .bulb {
+      position: absolute;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      animation: twinkle 1.6s infinite alternate;
+    }
+
+    @keyframes twinkle {
+      0% { opacity: 0.35; transform: translate(-50%, -50%) scale(0.85); }
+      100% { opacity: 1; transform: translate(-50%, -50%) scale(1.25); }
+    }
+
+    /* Стрелка сверху */
+    .pointer {
+      position: absolute;
+      top: -16px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 0;
+      height: 0;
+      border-left: 16px solid transparent;
+      border-right: 16px solid transparent;
+      border-top: 28px solid var(--gold-light);
+      filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.55));
+      z-index: 15;
+    }
+
+    /* Само колесо с золотой рамкой */
+    #wheelCanvas {
+      position: relative;
+      z-index: 5;
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      border: 8px solid var(--gold);
+      box-shadow: 0 0 24px rgba(240, 201, 106, 0.35), 0 12px 32px rgba(0, 0, 0, 0.55);
+      transition: transform 4.2s cubic-bezier(0.17, 0.67, 0.18, 0.99);
+      display: block;
+    }
+
+    /* Кнопка "Жмяк!" строго в центре колеса */
+    .spin-btn {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 20;
+      width: 96px;
+      height: 96px;
+      border-radius: 50%;
+      border: 4px solid var(--gold-light);
+      background: linear-gradient(145deg, #163259 0%, #09172b 100%);
+      color: var(--gold-light);
+      font-size: 1.12rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 0 16px rgba(240, 201, 106, 0.35), 0 6px 20px rgba(0, 0, 0, 0.6);
+      transition: transform 0.15s ease, background 0.2s ease, opacity 0.2s ease;
+    }
+
+    .spin-btn:hover:not(:disabled) {
+      transform: translate(-50%, -50%) scale(1.06);
+      background: linear-gradient(145deg, #1e4273 0%, #0d213d 100%);
+    }
+
+    .spin-btn:active:not(:disabled) {
+      transform: translate(-50%, -50%) scale(0.96);
+    }
+
+    .spin-btn:disabled {
+      opacity: 0.7;
+      cursor: not-allowed;
+    }
+
+    .hint-msg {
+      font-size: 0.92rem;
+      color: #f3dfa6;
+      min-height: 20px;
+      margin-top: 8px;
+    }
+
+    /* Модальное окно с результатом */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 11, 22, 0.82);
+      backdrop-filter: blur(5px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .modal-overlay.active {
+      display: flex;
+    }
+
+    .modal-card {
+      background: var(--card-bg);
+      border: 1px solid rgba(240, 201, 106, 0.45);
+      border-radius: 20px;
+      width: 100%;
+      max-width: 390px;
+      padding: 18px;
+      text-align: center;
+      box-shadow: 0 0 30px rgba(240, 201, 106, 0.18), 0 18px 45px rgba(0, 0, 0, 0.65);
+    }
+
+    .modal-media {
+      width: 100%;
+      aspect-ratio: 4 / 5;
+      border-radius: 14px;
+      overflow: hidden;
+      background: #071426;
+      border: 1px solid rgba(240, 201, 106, 0.28);
+      margin-bottom: 14px;
+    }
+
+    .modal-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .modal-text {
+      font-size: 1.02rem;
+      line-height: 1.48;
+      color: #fbf7ec;
+      margin-bottom: 16px;
+    }
+
+    .close-btn {
+      padding: 10px 28px;
+      border-radius: 999px;
+      border: 1px solid rgba(240, 201, 106, 0.6);
+      background: linear-gradient(180deg, rgba(240, 201, 106, 0.25) 0%, rgba(201, 154, 50, 0.18) 100%);
+      color: var(--gold-light);
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .close-btn:hover {
+      background: rgba(240, 201, 106, 0.34);
+    }
+
+    #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 150;
+    }
+  </style>
+</head>
+<body>
+  <div class="snow-container" id="snow"></div>
+  <canvas id="confettiCanvas"></canvas>
+
+  <main class="container">
+    <h1 class="title">Новогодние предсказания</h1>
+    <p class="subtitle">Жми на кнопку и узнай, что ждёт тебя в новом году</p>
+    <div class="year-badge">✨ 2027 ✨</div>
+
+    <div class="wheel-wrapper">
+      <div class="wheel-garland" id="wheelGarland"></div>
+      <div class="pointer"></div>
+      <canvas id="wheelCanvas" width="400" height="400"></canvas>
+      <button class="spin-btn" id="spinBtn">Жмяк!</button>
+    </div>
+
+    <p class="hint-msg" id="hintMsg"></p>
+  </main>
+
+  <div class="modal-overlay" id="modalOverlay">
+    <div class="modal-card">
+      <div class="modal-media" id="modalMedia"></div>
+      <p class="modal-text" id="modalText"></p>
+      <button class="close-btn" id="closeModalBtn">Закрыть</button>
+    </div>
+  </div>
+
+  <script>
+    // Лимит: 1 крутка для этой страницы (поменяй на false, если нужно протестировать несколько раз)
+    const LIMIT_ONE_SPIN = true;
+    const STORAGE_KEY = "advent_spin_ali_2027";
+
+    const items = [
+      { src: "z1.jpeg", text: "В 2027 году тебя ждёт большая удача в деле, которое ты давно откладывал(а). Смело делай первый шаг!" },
+      { src: "z2.jpeg", text: "Новый 2027 год принесёт неожиданный финансовый бонус и приятные покупки, которые давно были в вишлисте." },
+      { src: "z3.jpeg", text: "В 2027 году тебя окружат самые тёплые люди, а одно новое знакомство перерастёт в настоящую дружбу или любовь." },
+      { src: "z4.jpeg", text: "2027 год станет годом ярких путешествий, спонтанных поездок и впечатлений, которые захочется пересматривать снова и снова." },
+      { src: "z5.jpeg", text: "Твоя энергия и идеи в 2027 году получат заслуженное признание — готовься к комплиментам, росту и новым победам!" },
+      { src: "z6.jpeg", text: "2027 год подарит тебе долгожданное спокойствие, гармонию с собой и много уютных, по-настоящему счастливых вечеров." },
+      { src: "z7.jpeg", text: "В 2027 году сбудется твоя самая заветная мечта — та, о которой ты даже стесняешься говорить вслух!" }
+    ];
+
+    // Сине-золотая палитра секторов
+    const sectorColors = [
+      "#13315c", // 1 - глубокий синий
+      "#e8be5a", // 2 - тёплое золото
+      "#1f4e8c", // 3 - сапфировый
+      "#d4a438", // 4 - насыщенное золото
+      "#2b6cb0", // 5 - королевский синий
+      "#f2d680", // 6 - светлое шампань-золото
+      "#0d2545"  // 7 - тёмно-синий
+    ];
+
+    const sectorTextColors = [
+      "#ffe7a3",
+      "#0b1d36",
+      "#ffe7a3",
+      "#0b1d36",
+      "#ffffff",
+      "#0b1d36",
+      "#f0c96a"
+    ];
+
+    const canvas = document.getElementById("wheelCanvas");
+    const ctx = canvas.getContext("2d");
+    const spinBtn = document.getElementById("spinBtn");
+    const hintMsg = document.getElementById("hintMsg");
+    const modalOverlay = document.getElementById("modalOverlay");
+    const modalMedia = document.getElementById("modalMedia");
+    const modalText = document.getElementById("modalText");
+    const closeModalBtn = document.getElementById("closeModalBtn");
+
+    function drawWheel() {
+      const count = items.length;
+      const cx = canvas.width / 2;
+      const cy = canvas.height / 2;
+      const radius = cx;
+      const arc = (2 * Math.PI) / count;
+
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      for (let i = 0; i < count; i++) {
+        const startAngle = -Math.PI / 2 + i * arc;
+        const endAngle = startAngle + arc;
+
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.arc(cx, cy, radius, startAngle, endAngle);
+        ctx.closePath();
+        ctx.fillStyle = sectorColors[i % sectorColors.length];
+        ctx.fill();
+
+        // Тонкая золотистая линия между секторами
+        ctx.strokeStyle = "rgba(255, 231, 163, 0.35)";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(startAngle + arc / 2);
+        ctx.textAlign = "right";
+        ctx.fillStyle = sectorTextColors[i % sectorTextColors.length];
+        ctx.font = "bold 38px sans-serif";
+        ctx.shadowColor = "rgba(0,0,0,0.28)";
+        ctx.shadowBlur = 4;
+        ctx.fillText(String(i + 1), radius - 42, 13);
+        ctx.restore();
+      }
+    }
+
+    drawWheel();
+
+    // Сине-золотая гирлянда вокруг колеса
+    const wheelGarland = document.getElementById("wheelGarland");
+    const bulbColors = ["#ffe082", "#f0c96a", "#7cc4ff", "#ffffff", "#d4a438", "#4f9df0"];
+    const totalBulbs = 24;
+    for (let i = 0; i < totalBulbs; i++) {
+      const angle = (i / totalBulbs) * Math.PI * 2;
+      const x = 50 + 50 * Math.cos(angle);
+      const y = 50 + 50 * Math.sin(angle);
+      const bulb = document.createElement("div");
+      bulb.className = "bulb";
+      const color = bulbColors[i % bulbColors.length];
+      bulb.style.left = x + "%";
+      bulb.style.top = y + "%";
+      bulb.style.background = color;
+      bulb.style.boxShadow = "0 0 12px 3px " + color;
+      bulb.style.animationDelay = (i * 0.12) + "s";
+      wheelGarland.appendChild(bulb);
+    }
+
+    // Снег
+    const snow = document.getElementById("snow");
+    for (let i = 0; i < 38; i++) {
+      const flake = document.createElement("div");
+      flake.className = "snowflake";
+      flake.textContent = "❄";
+      flake.style.left = (Math.random() * 100) + "vw";
+      flake.style.fontSize = (10 + Math.random() * 12) + "px";
+      flake.style.animationDuration = (6 + Math.random() * 8) + "s";
+      flake.style.animationDelay = (Math.random() * 6) + "s";
+      snow.appendChild(flake);
+    }
+
+    function showResult(index) {
+      const item = items[index];
+      modalMedia.innerHTML = '<img src="' + item.src + '" alt="Предсказание на 2027 год" />';
+      modalText.textContent = item.text;
+      modalOverlay.classList.add("active");
+    }
+
+    function checkSavedSpin() {
+      if (!LIMIT_ONE_SPIN) return;
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved !== null) {
+        hintMsg.textContent = "Ты уже крутил(а) это колесо! Вот твоё предсказание на 2027 год.";
+        showResult(parseInt(saved, 10));
+      }
+    }
+    checkSavedSpin();
+
+    let currentRotation = 0;
+    let isSpinning = false;
+
+    spinBtn.addEventListener("click", function () {
+      if (isSpinning) return;
+
+      if (LIMIT_ONE_SPIN) {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved !== null) {
+          showResult(parseInt(saved, 10));
+          return;
+        }
+      }
+
+      isSpinning = true;
+      spinBtn.disabled = true;
+
+      const count = items.length;
+      const arcDeg = 360 / count;
+      const chosenIndex = Math.floor(Math.random() * count);
+      const targetAngle = 360 - (chosenIndex * arcDeg + arcDeg / 2);
+      const extraSpins = 360 * (5 + Math.floor(Math.random() * 2));
+      const normalizedCurrent = currentRotation % 3
