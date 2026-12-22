@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Новогодний Адвент — 28 декабря</title>
+  <style>
+    :root {
+      --bg-top: #0c1f3d;
+      --bg-bottom: #163a66;
+      --text: #f4f7fb;
+      --card-bg: #112a4d;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      overflow-x: hidden;
+      position: relative;
+      padding-bottom: 40px;
+    }
+
+    /* Снег */
+    .snow-container {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 1;
+    }
+
+    .snowflake {
+      position: absolute;
+      top: -10px;
+      color: #ffffff;
+      user-select: none;
+      opacity: 0.78;
+      animation: fall linear infinite;
+    }
+
+    @keyframes fall {
+      to {
+        transform: translateY(105vh) translateX(25px);
+      }
+    }
+
+    /* Основной контейнер */
+    .container {
+      position: relative;
+      z-index: 5;
+      width: 100%;
+      max-width: 480px;
+      padding: 28px 16px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 12px;
+    }
+
+    .logo {
+      width: 210px;
+      max-width: 68%;
+      height: auto;
+      object-fit: contain;
+      filter: drop-shadow(0 4px 14px rgba(0, 0, 0, 0.35));
+    }
+
+    .subtitle {
+      font-size: 1.02rem;
+      color: #dce9fa;
+      letter-spacing: 0.2px;
+    }
+
+    .date-badge {
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      padding: 4px 14px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      color: #cfe0f5;
+      margin-bottom: 8px;
+    }
+
+    /* Обёртка колеса с гирляндой вокруг */
+    .wheel-wrapper {
+      position: relative;
+      width: 320px;
+      height: 320px;
+      margin: 14px auto 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Гирлянда вокруг колеса */
+    .wheel-garland {
+      position: absolute;
+      inset: -18px;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .bulb {
+      position: absolute;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      animation: twinkle 1.6s infinite alternate;
+    }
+
+    @keyframes twinkle {
+      0% { opacity: 0.35; transform: translate(-50%, -50%) scale(0.85); }
+      100% { opacity: 1; transform: translate(-50%, -50%) scale(1.25); }
+    }
+
+    /* Стрелка сверху */
+    .pointer {
+      position: absolute;
+      top: -16px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 0;
+      height: 0;
+      border-left: 16px solid transparent;
+      border-right: 16px solid transparent;
+      border-top: 28px solid #f4ce6a;
+      filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.45));
+      z-index: 15;
+    }
+
+    /* Само колесо с белой рамкой */
+    #wheelCanvas {
+      position: relative;
+      z-index: 5;
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      border: 8px solid #ffffff;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+      transition: transform 4.2s cubic-bezier(0.17, 0.67, 0.18, 0.99);
+      display: block;
+    }
+
+    /* Кнопка "Жмяк!" строго в центре колеса */
+    .spin-btn {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 20;
+      width: 96px;
+      height: 96px;
+      border-radius: 50%;
+      border: 4px solid #ffffff;
+      background: #111317;
+      color: #ffffff;
+      font-size: 1.12rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.55);
+      transition: transform 0.15s ease, background 0.2s ease, opacity 0.2s ease;
+    }
+
+    .spin-btn:hover:not(:disabled) {
+      background: #1e222a;
+      transform: translate(-50%, -50%) scale(1.06);
+    }
+
+    .spin-btn:active:not(:disabled) {
+      transform: translate(-50%, -50%) scale(0.96);
+    }
+
+    .spin-btn:disabled {
+      opacity: 0.7;
+      cursor: not-allowed;
+    }
+
+    .hint-msg {
+      font-size: 0.92rem;
+      color: #cfe0f5;
+      min-height: 20px;
+      margin-top: 8px;
+    }
+
+    /* Модальное окно с результатом */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(6, 15, 30, 0.78);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .modal-overlay.active {
+      display: flex;
+    }
+
+    .modal-card {
+      background: var(--card-bg);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 20px;
+      width: 100%;
+      max-width: 390px;
+      padding: 18px;
+      text-align: center;
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.55);
+    }
+
+    .modal-media {
+      width: 100%;
+      aspect-ratio: 4 / 5;
+      border-radius: 14px;
+      overflow: hidden;
+      background: #0a182e;
+      margin-bottom: 14px;
+    }
+
+    .modal-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .modal-text {
+      font-size: 1.02rem;
+      line-height: 1.45;
+      color: #f4f7fb;
+      margin-bottom: 16px;
+    }
+
+    .close-btn {
+      padding: 10px 26px;
+      border-radius: 999px;
+      border: none;
+      background: rgba(255, 255, 255, 0.16);
+      color: #ffffff;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .close-btn:hover {
+      background: rgba(255, 255, 255, 0.26);
+    }
+
+    #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 150;
+    }
+  </style>
+</head>
+<body>
+  <div class="snow-container" id="snow"></div>
+  <canvas id="confettiCanvas"></canvas>
+
+  <main class="container">
+    <img src="../logo.png" alt="DEAD UNICORN" class="logo" />
+    <p class="subtitle">Жми на кнопку и получай совет на сегодня</p>
+    <div class="date-badge">28 декабря 2026</div>
+
+    <div class="wheel-wrapper">
+      <div class="wheel-garland" id="wheelGarland"></div>
+      <div class="pointer"></div>
+      <canvas id="wheelCanvas" width="400" height="400"></canvas>
+      <button type="button" class="spin-btn" id="spinBtn">Жмяк!</button>
+    </div>
+
+    <p class="hint-msg" id="hintMsg"></p>
+  </main>
+
+  <div class="modal-overlay" id="modalOverlay">
+    <div class="modal-card">
+      <div class="modal-media" id="modalMedia"></div>
+      <p class="modal-text" id="modalText"></p>
+      <button type="button" class="close-btn" id="closeModalBtn">Закрыть</button>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      // Лимит: 1 крутка для этой страницы
+      const LIMIT_ONE_SPIN = true;
+      const STORAGE_KEY = "advent_spin_2026-12-28";
+
+      const items = [
+        { src: "h1.jpg", text: 'Лим Джухон из манхвы "Вредная, но достойная цена" советует вам сегодня честно сказать о своих желаниях' },
+        { src: "h2.jpg", text: 'Ло Янци из манхвы "Господин Сюй из кофейни" советует вам сегодня расставить точки над и в отношениях с кем-то' },
+        { src: "h3.jpg", text: 'Йохан из манхвы "Кость и Лепесток" советует вам сегодня устроить кому-то сюрприз' },
+        { src: "h4.jpg", text: 'Нолан из манхвы "Горечь виски?" советует вам сегодня купить цветы' },
+        { src: "h5.jpg", text: 'Кук из манхвы "Идеал" советует вам сегодня побыть самыми законченными эгоистами!' },
+        { src: "h6.jpg", text: 'Пандора из манхвы "Кость и Лепесток" советует вам сегодня воспользоваться мужским вниманием' },
+        { src: "h7.jpg", text: 'Брайс из манхвы "Меморандум эспера s-ранга" советует вам сегодня позволить себе быть жадными!' }
+      ];
+
+      // Цвета секторов
+      const sectorColors = [
+        "#e63946", // 1 - красный
+        "#f4a261", // 2 - оранжевый
+        "#e9c46a", // 3 - жёлтый
+        "#2a9d8f", // 4 - бирюзовый
+        "#457b9d", // 5 - голубой
+        "#6d597a", // 6 - фиолетовый
+        "#b56576"  // 7 - пыльно-розовый
+      ];
+
+      const canvas = document.getElementById("wheelCanvas");
+      const ctx = canvas.getContext("2d");
+      const spinBtn = document.getElementById("spinBtn");
+      const hintMsg = document.getElementById("hintMsg");
+      const modalOverlay = document.getElementById("modalOverlay");
+      const modalMedia = document.getElementById("modalMedia");
+      const modalText = document.getElementById("modalText");
+      const closeModalBtn = document.getElementById("closeModalBtn");
+
+      function drawWheel() {
+        const count = items.length;
+        const cx = canvas.width / 2;
+        const cy = canvas.height / 2;
+        const radius = cx;
+        const arc = (2 * Math.PI) / count;
+
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        for (let i = 0; i < count; i++) {
+          const startAngle = -Math.PI / 2 + i * arc;
+          const endAngle = startAngle + arc;
+
+          ctx.beginPath();
+          ctx.moveTo(cx, cy);
+          ctx.arc(cx, cy, radius, startAngle, endAngle);
+          ctx.closePath();
+          ctx.fillStyle = sectorColors[i % sectorColors.length];
+          ctx.fill();
+
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.rotate(startAngle + arc / 2);
+          ctx.textAlign = "right";
+          ctx.fillStyle = "#ffffff";
+          ctx.font = "bold 36px sans-serif";
+          ctx.shadowColor = "rgba(0,0,0,0.35)";
+          ctx.shadowBlur = 4;
+          ctx.fillText(String(i + 1), radius - 42, 12);
+          ctx.restore();
+        }
+      }
+
+      drawWheel();
+
+      // Гирлянда вокруг колеса
+      const wheelGarland = document.getElementById("wheelGarland");
+      const bulbColors = ["#ff6b6b", "#ffd166", "#2ec4b6", "#4ecdc4", "#ff9f1c", "#9bf6ff"];
+      const totalBulbs = 24;
+      for (let i = 0; i < totalBulbs; i++) {
+        const angle = (i / totalBulbs) * Math.PI * 2;
+        const x = 50 + 50 * Math.cos(angle);
+        const y = 50 + 50 * Math.sin(angle);
+        const bulb = document.createElement("div");
+        bulb.className = "bulb";
+        const color = bulbColors[i % bulbColors.length];
+        bulb.style.left = x + "%";
+        bulb.style.top = y + "%";
+        bulb.style.background = color;
+        bulb.style.boxShadow = "0 0 12px 2px " + color;
+        bulb.style.animationDelay = (i * 0.12) + "s";
+        wheelGarland.appendChild(bulb);
+      }
+
+      // Снег
+      const snow = document.getElementById("snow");
+      for (let i = 0; i < 36; i++) {
+        const flake = document.createElement("div");
+        flake.className = "snowflake";
+        flake.textContent = "❄";
+        flake.style.left = (Math.random() * 100) + "vw";
+        flake.style.fontSize = (10 + Math.random() * 12) + "px";
+        flake.style.animationDuration = (6 + Math.random() * 8) + "s";
+        flake.style.animationDelay = (Math.random() * 6) + "s";
+        snow.appendChild(flake);
+      }
+
+      function showResult(index) {
+        const item = items[index];
+        modalMedia.innerHTML = '<img src="' + item.src + '" alt="Совет дня" />';
+        modalText.textContent = item.text;
+        modalOverlay.classList.add("active");
+      }
+
+      function getSavedSpin() {
+        try {
+          return localStorage.getItem(STORAGE_KEY);
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function setSavedSpin(val) {
+        try {
+          localStorage.setItem(STORAGE_KEY, String(val));
+        } catch (e) {}
+      }
+
+      function checkSavedSpin() {
+        if (!LIMIT_ONE_SPIN) return;
+        const saved = getSavedSpin();
+        if (saved !== null) {
+          hintMsg.textContent = "Ты уже крутил(а) это колесо! Вот твой совет.";
+          showResult(parseInt(saved, 10));
+        }
+      }
+      checkSavedSpin();
+
+      let currentRotation = 0;
+      let isSpinning = false;
+
+      spinBtn.addEventListener("click", function () {
+        if (isSpinning) return;
+
+        if (LIMIT_ONE_SPIN) {
+          const saved = getSavedSpin();
+          if (saved !== null) {
+            showResult(parseInt(saved, 10));
+            return;
+          }
+        }
+
+        isSpinning = true;
+        spinBtn.disabled = true;
+
+        const count = items.length;
+        const arcDeg = 360 / count;
+        const chosenIndex = Math.floor(Math.random() * count);
+        const targetAngle = 360 - (chosenIndex * arcDeg + arcDeg / 2);
+        const extraSpins = 360 * (5 + Math.floor(Math.random() * 2));
+        const normalizedCurrent = currentRotation % 360;
+        currentRotation += extraSpins + ((targetAngle - normalizedCurrent + 360) % 360);
+
+        canvas.style.transform = "rotate(" + currentRotation + "deg)";
+
+        setTimeout(function () {
+          isSpinning = false;
+          spinBtn.disabled = false;
+          if (LIMIT_ONE_SPIN) {
+            setSavedSpin(chosenIndex);
+            hintMsg.textContent = "Ты уже крутил(а) это колесо! Вот твой совет.";
+          }
+          launchConfetti();
+          showResult(chosenIndex);
+        }, 4300);
+      });
+
+      closeModalBtn.addEventListener("click", function () {
+        modalOverlay.classList.remove("active");
+      });
+
+      modalOverlay.addEventListener("click", function (e) {
+        if (e.target === modalOverlay) modalOverlay.classList.remove("active");
+      });
+
+      const confettiCanvas = document.getElementById("confettiCanvas");
+      const cctx = confettiCanvas.getContext("2d");
+      let confettiPieces = [];
+
+      function resizeConfetti() {
+        confettiCanvas.width = window.innerWidth;
+        confettiCanvas.height = window.innerHeight;
+      }
+      window.addEventListener("resize", resizeConfetti);
+      resizeConfetti();
+
+      function launchConfetti() {
+        const colors = ["#ffd166", "#ff6b6b", "#4ecdc4", "#9bf6ff", "#ffffff"];
+        confettiPieces = [];
+        for (let i = 0; i < 80; i++) {
+          confettiPieces.push({
+            x: window.innerWidth / 2,
+            y: window.innerHeight * 0.45,
+            vx: (Math.random() - 0.5) * 14,
+            vy: -Math.random() * 12 - 4,
+            size: 6 + Math.random() * 6,
+            color: colors[Math.floor(Math.random() * colors.length)],
+            life: 90 + Math.random() * 40
+          });
+        }
+        animateConfetti();
+      }
+
+      function animateConfetti() {
+        cctx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+        const nextPieces = [];
+        for (let i = 0; i < confettiPieces.length; i++) {
+          const p = confettiPieces[i];
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.32;
+          p.life -= 1;
+          if (p.life > 0) {
+            cctx.fillStyle = p.color;
+            cctx.fillRect(p.x, p.y, p.size, p.size * 0.65);
+            nextPieces.push(p);
+          }
+        }
+        confettiPieces = nextPieces;
+        if (confettiPieces.length > 0) requestAnimationFrame(animateConfetti);
+      }
+    })();
+  </script>
+</body>
+</html>
