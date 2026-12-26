@@ -90,12 +90,12 @@
       margin-bottom: 6px;
     }
 
-    /* Контейнер снежного шара */
+    /* Контейнер снежного шара и подставки */
     .globe-stage {
       position: relative;
-      width: 310px;
-      height: 356px;
-      margin: 6px auto 12px;
+      width: 340px;
+      max-width: 100%;
+      margin: 8px auto 10px;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -115,17 +115,17 @@
 
     .globe {
       position: relative;
-      width: 300px;
-      height: 300px;
+      width: 284px;
+      height: 284px;
       border-radius: 50%;
       overflow: hidden;
-      border: 4px solid rgba(255, 255, 255, 0.65);
+      border: 1.5px solid rgba(255, 255, 255, 0.45);
       box-shadow:
-        0 18px 40px rgba(0, 0, 0, 0.5),
-        inset 0 0 28px rgba(255, 255, 255, 0.35),
-        inset -16px -18px 34px rgba(10, 26, 52, 0.45);
+        0 20px 45px rgba(0, 0, 0, 0.55),
+        inset 0 0 35px rgba(255, 255, 255, 0.28),
+        inset 0 -22px 40px rgba(8, 22, 46, 0.55);
       background: #0c1f3d;
-      z-index: 3;
+      z-index: 2;
     }
 
     .globe img {
@@ -161,43 +161,30 @@
       pointer-events: none;
     }
 
-    /* Блик на стекле */
+    /* Объёмные блики на стекле */
     .glass-reflection {
       position: absolute;
       inset: 0;
       border-radius: 50%;
-      background: radial-gradient(circle at 28% 22%, rgba(255, 255, 255, 0.48) 0%, rgba(255, 255, 255, 0.14) 18%, rgba(255, 255, 255, 0) 42%);
+      background:
+        radial-gradient(ellipse 42% 28% at 28% 20%, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0.12) 45%, rgba(255, 255, 255, 0) 70%),
+        radial-gradient(ellipse 55% 22% at 72% 82%, rgba(255, 255, 255, 0.2) 0%, rgba(255, 255, 255, 0) 65%),
+        radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0) 68%, rgba(200, 230, 255, 0.22) 96%, rgba(255, 255, 255, 0.45) 100%);
       pointer-events: none;
       z-index: 5;
     }
 
-    /* Подставка шара */
-    .pedestal {
+    /* Картинка подставки с единорогами */
+    .pedestal-img {
       position: relative;
-      width: 214px;
-      height: 58px;
-      margin-top: -16px;
-      background: linear-gradient(180deg, #5e3a24 0%, #3d2213 55%, #2a160b 100%);
-      border-radius: 14px 14px 26px 26px;
-      border: 2px solid #8c5c3c;
-      box-shadow: 0 12px 24px rgba(0, 0, 0, 0.5);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      z-index: 2;
-    }
-
-    .pedestal::before {
-      content: "2027";
-      background: linear-gradient(180deg, #fae090 0%, #d4a644 100%);
-      color: #2e1809;
-      font-weight: 800;
-      font-size: 0.95rem;
-      letter-spacing: 2px;
-      padding: 4px 22px;
-      border-radius: 8px;
-      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.6), 0 2px 6px rgba(0, 0, 0, 0.4);
-      margin-top: 10px;
+      width: 340px;
+      max-width: 100%;
+      height: auto;
+      margin-top: -102px;
+      z-index: 4;
+      pointer-events: none;
+      user-select: none;
+      filter: drop-shadow(0 14px 22px rgba(0, 0, 0, 0.55));
     }
 
     /* Кнопка встряхнуть */
@@ -212,6 +199,7 @@
       cursor: pointer;
       box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45);
       transition: transform 0.15s ease, background 0.2s ease, opacity 0.2s ease;
+      margin-top: 6px;
     }
 
     .shake-btn:hover:not(:disabled) {
@@ -284,7 +272,7 @@
         <canvas id="globeSnowCanvas" width="300" height="300"></canvas>
         <div class="glass-reflection"></div>
       </div>
-      <div class="pedestal"></div>
+      <img src="pedestal.png" alt="Подставка 2027" class="pedestal-img" />
     </div>
 
     <button type="button" class="shake-btn" id="shakeBtn">Встряхнуть шар!</button>
@@ -320,7 +308,7 @@
       // Метель внутри шара
       const gsCanvas = document.getElementById("globeSnowCanvas");
       const gctx = gsCanvas.getContext("2d");
-      let stormFactor = 0; // 0 = спокойный снег, 1 = густая метель
+      let stormFactor = 0;
       const flakes = [];
 
       for (let i = 0; i < 110; i++) {
