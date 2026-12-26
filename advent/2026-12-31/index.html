@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Новогодний шар — 31 декабря</title>
+  <style>
+    :root {
+      --bg-top: #0c1f3d;
+      --bg-bottom: #163a66;
+      --text: #f4f7fb;
+      --gold: #f4ce6a;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      overflow-x: hidden;
+      position: relative;
+      padding-bottom: 40px;
+    }
+
+    .snow-container {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 1;
+    }
+
+    .snowflake {
+      position: absolute;
+      top: -10px;
+      color: #ffffff;
+      user-select: none;
+      opacity: 0.72;
+      animation: fall linear infinite;
+    }
+
+    @keyframes fall {
+      to {
+        transform: translateY(105vh) translateX(25px);
+      }
+    }
+
+    .container {
+      position: relative;
+      z-index: 5;
+      width: 100%;
+      max-width: 480px;
+      padding: 26px 16px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 10px;
+    }
+
+    .logo {
+      width: 210px;
+      max-width: 68%;
+      height: auto;
+      object-fit: contain;
+      filter: drop-shadow(0 4px 14px rgba(0, 0, 0, 0.35));
+    }
+
+    .subtitle {
+      font-size: 1rem;
+      color: #dce9fa;
+    }
+
+    .date-badge {
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      padding: 4px 14px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      color: #cfe0f5;
+      margin-bottom: 6px;
+    }
+
+    /* Контейнер снежного шара */
+    .globe-stage {
+      position: relative;
+      width: 310px;
+      height: 356px;
+      margin: 6px auto 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .globe-stage.shaking {
+      animation: globeShake 0.65s ease-in-out 2;
+    }
+
+    @keyframes globeShake {
+      0%, 100% { transform: rotate(0deg) translateX(0); }
+      20% { transform: rotate(-6deg) translateX(-10px); }
+      40% { transform: rotate(6deg) translateX(10px); }
+      60% { transform: rotate(-4deg) translateX(-6px); }
+      80% { transform: rotate(4deg) translateX(6px); }
+    }
+
+    .globe {
+      position: relative;
+      width: 300px;
+      height: 300px;
+      border-radius: 50%;
+      overflow: hidden;
+      border: 4px solid rgba(255, 255, 255, 0.65);
+      box-shadow:
+        0 18px 40px rgba(0, 0, 0, 0.5),
+        inset 0 0 28px rgba(255, 255, 255, 0.35),
+        inset -16px -18px 34px rgba(10, 26, 52, 0.45);
+      background: #0c1f3d;
+      z-index: 3;
+    }
+
+    .globe img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: opacity 1.1s ease;
+    }
+
+    #imgTeam {
+      opacity: 0;
+      z-index: 2;
+    }
+
+    #imgTeam.visible {
+      opacity: 1;
+    }
+
+    #imgEmpty {
+      opacity: 1;
+      z-index: 1;
+    }
+
+    /* Метель внутри шара */
+    #globeSnowCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 4;
+      pointer-events: none;
+    }
+
+    /* Блик на стекле */
+    .glass-reflection {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      background: radial-gradient(circle at 28% 22%, rgba(255, 255, 255, 0.48) 0%, rgba(255, 255, 255, 0.14) 18%, rgba(255, 255, 255, 0) 42%);
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    /* Подставка шара */
+    .pedestal {
+      position: relative;
+      width: 214px;
+      height: 58px;
+      margin-top: -16px;
+      background: linear-gradient(180deg, #5e3a24 0%, #3d2213 55%, #2a160b 100%);
+      border-radius: 14px 14px 26px 26px;
+      border: 2px solid #8c5c3c;
+      box-shadow: 0 12px 24px rgba(0, 0, 0, 0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 2;
+    }
+
+    .pedestal::before {
+      content: "2027";
+      background: linear-gradient(180deg, #fae090 0%, #d4a644 100%);
+      color: #2e1809;
+      font-weight: 800;
+      font-size: 0.95rem;
+      letter-spacing: 2px;
+      padding: 4px 22px;
+      border-radius: 8px;
+      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.6), 0 2px 6px rgba(0, 0, 0, 0.4);
+      margin-top: 10px;
+    }
+
+    /* Кнопка встряхнуть */
+    .shake-btn {
+      padding: 13px 34px;
+      border-radius: 999px;
+      border: 2px solid rgba(255, 255, 255, 0.8);
+      background: #111317;
+      color: #ffffff;
+      font-size: 1.08rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45);
+      transition: transform 0.15s ease, background 0.2s ease, opacity 0.2s ease;
+    }
+
+    .shake-btn:hover:not(:disabled) {
+      background: #1e222a;
+      transform: scale(1.04);
+    }
+
+    .shake-btn:active:not(:disabled) {
+      transform: scale(0.96);
+    }
+
+    .shake-btn:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    /* Текст поздравления */
+    .greeting-card {
+      margin-top: 14px;
+      width: 100%;
+      background: rgba(17, 42, 77, 0.86);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 18px;
+      padding: 16px 18px;
+      line-height: 1.5;
+      font-size: 0.98rem;
+      color: #f4f7fb;
+      opacity: 0;
+      transform: translateY(12px);
+      transition: opacity 0.8s ease, transform 0.8s ease;
+      pointer-events: none;
+    }
+
+    .greeting-card.visible {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+
+    .greeting-title {
+      color: var(--gold);
+      font-weight: 700;
+      font-size: 1.12rem;
+      margin-bottom: 6px;
+    }
+
+    #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 100;
+    }
+  </style>
+</head>
+<body>
+  <div class="snow-container" id="snow"></div>
+  <canvas id="confettiCanvas"></canvas>
+
+  <main class="container">
+    <img src="../logo.png" alt="DEAD UNICORN" class="logo" />
+    <p class="subtitle">Встряхни шар, чтобы заглянуть в наш Новый год</p>
+    <div class="date-badge">31 декабря 2026</div>
+
+    <div class="globe-stage" id="globeStage">
+      <div class="globe">
+        <img id="imgEmpty" src="bg-empty.jpeg" alt="Новогодняя ёлка и санки" />
+        <img id="imgTeam" src="bg-team.jpeg" alt="Команда DEAD UNICORN" />
+        <canvas id="globeSnowCanvas" width="300" height="300"></canvas>
+        <div class="glass-reflection"></div>
+      </div>
+      <div class="pedestal"></div>
+    </div>
+
+    <button type="button" class="shake-btn" id="shakeBtn">Встряхнуть шар!</button>
+
+    <div class="greeting-card" id="greetingCard">
+      <div class="greeting-title">С Новым 2027 годом!</div>
+      <p>Спасибо, что были с нами весь этот год, читали, ждали проды и делились эмоциями в комментариях. Пусть 2027-й принесёт вам тепло, уют, классные тайтлы и только хорошие новости. С любовью, команда DEAD UNICORN!</p>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = "advent_globe_2026-12-31";
+
+      const globeStage = document.getElementById("globeStage");
+      const imgTeam = document.getElementById("imgTeam");
+      const shakeBtn = document.getElementById("shakeBtn");
+      const greetingCard = document.getElementById("greetingCard");
+
+      // Снег на фоне страницы
+      const snow = document.getElementById("snow");
+      for (let i = 0; i < 34; i++) {
+        const flake = document.createElement("div");
+        flake.className = "snowflake";
+        flake.textContent = "❄";
+        flake.style.left = (Math.random() * 100) + "vw";
+        flake.style.fontSize = (10 + Math.random() * 12) + "px";
+        flake.style.animationDuration = (6 + Math.random() * 8) + "s";
+        flake.style.animationDelay = (Math.random() * 6) + "s";
+        snow.appendChild(flake);
+      }
+
+      // Метель внутри шара
+      const gsCanvas = document.getElementById("globeSnowCanvas");
+      const gctx = gsCanvas.getContext("2d");
+      let stormFactor = 0; // 0 = спокойный снег, 1 = густая метель
+      const flakes = [];
+
+      for (let i = 0; i < 110; i++) {
+        flakes.push({
+          x: Math.random() * 300,
+          y: Math.random() * 300,
+          r: 1.5 + Math.random() * 2.8,
+          speedY: 0.4 + Math.random() * 0.9,
+          speedX: (Math.random() - 0.5) * 0.5,
+          isGold: Math.random() > 0.72
+        });
+      }
+
+      function animateGlobeSnow() {
+        gctx.clearRect(0, 0, 300, 300);
+        const speedMult = 1 + stormFactor * 6;
+        const opacityBase = 0.55 + stormFactor * 0.4;
+
+        for (let i = 0; i < flakes.length; i++) {
+          const f = flakes[i];
+          f.y += f.speedY * speedMult;
+          f.x += f.speedX * speedMult + Math.sin(f.y * 0.04) * (0.4 + stormFactor * 2);
+
+          if (f.y > 304) {
+            f.y = -4;
+            f.x = Math.random() * 300;
+          }
+          if (f.x > 304) f.x = -4;
+          if (f.x < -4) f.x = 304;
+
+          gctx.beginPath();
+          gctx.arc(f.x, f.y, f.r + stormFactor * 1.4, 0, Math.PI * 2);
+          gctx.fillStyle = f.isGold
+            ? "rgba(255, 224, 130, " + opacityBase + ")"
+            : "rgba(255, 255, 255, " + opacityBase + ")";
+          gctx.fill();
+        }
+
+        if (stormFactor > 0.01) {
+          stormFactor *= 0.985;
+        } else {
+          stormFactor = 0;
+        }
+
+        requestAnimationFrame(animateGlobeSnow);
+      }
+      animateGlobeSnow();
+
+      // Конфетти
+      const confettiCanvas = document.getElementById("confettiCanvas");
+      const cctx = confettiCanvas.getContext("2d");
+      let confettiPieces = [];
+
+      function resizeConfetti() {
+        confettiCanvas.width = window.innerWidth;
+        confettiCanvas.height = window.innerHeight;
+      }
+      window.addEventListener("resize", resizeConfetti);
+      resizeConfetti();
+
+      function launchConfetti() {
+        const colors = ["#ffd166", "#ff6b6b", "#4ecdc4", "#9bf6ff", "#ffffff"];
+        confettiPieces = [];
+        for (let i = 0; i < 90; i++) {
+          confettiPieces.push({
+            x: window.innerWidth / 2,
+            y: window.innerHeight * 0.38,
+            vx: (Math.random() - 0.5) * 14,
+            vy: -Math.random() * 12 - 4,
+            size: 6 + Math.random() * 6,
+            color: colors[Math.floor(Math.random() * colors.length)],
+            life: 95 + Math.random() * 45
+          });
+        }
+        animateConfetti();
+      }
+
+      function animateConfetti() {
+        cctx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+        const nextPieces = [];
+        for (let i = 0; i < confettiPieces.length; i++) {
+          const p = confettiPieces[i];
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.3;
+          p.life -= 1;
+          if (p.life > 0) {
+            cctx.fillStyle = p.color;
+            cctx.fillRect(p.x, p.y, p.size, p.size * 0.65);
+            nextPieces.push(p);
+          }
+        }
+        confettiPieces = nextPieces;
+        if (confettiPieces.length > 0) requestAnimationFrame(animateConfetti);
+      }
+
+      function revealTeam(instant) {
+        imgTeam.classList.add("visible");
+        greetingCard.classList.add("visible");
+        shakeBtn.textContent = "Встряхнуть ещё раз";
+        if (!instant) {
+          launchConfetti();
+        }
+      }
+
+      try {
+        if (localStorage.getItem(STORAGE_KEY) === "1") {
+          revealTeam(true);
+        }
+      } catch (e) {}
+
+      let isAnimating = false;
+      shakeBtn.addEventListener("click", function () {
+        if (isAnimating) return;
+        isAnimating = true;
+        shakeBtn.disabled = true;
+
+        stormFactor = 1;
+        globeStage.classList.remove("shaking");
+        void globeStage.offsetWidth;
+        globeStage.classList.add("shaking");
+
+        setTimeout(function () {
+          revealTeam(false);
+          try {
+            localStorage.setItem(STORAGE_KEY, "1");
+          } catch (e) {}
+          isAnimating = false;
+          shakeBtn.disabled = false;
+        }, 1150);
+      });
+    })();
+  </script>
+</body>
+</html>
