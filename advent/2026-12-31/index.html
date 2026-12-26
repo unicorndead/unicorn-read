@@ -4,8 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Новогодний шар — DEAD UNICORN</title>
-  <link rel="preload" as="image" href="bg-empty.jpeg" />
-  <link rel="preload" as="image" href="bg-team.jpeg" />
+  <link rel="preload" as="image" href="bg-empty.jpg" />
+  <link rel="preload" as="image" href="bg-team.jpg" />
   <link rel="preload" as="image" href="pedestal.png" />
   <style>
     :root {
@@ -170,6 +170,7 @@
       max-width: 100%;
       height: auto;
       margin-top: -38px;
+      transform: translateX(6px);
       z-index: 4;
       pointer-events: none;
       user-select: none;
@@ -249,8 +250,8 @@
 
     <div class="globe-stage" id="globeStage">
       <div class="globe">
-        <img id="imgEmpty" src="bg-empty.jpeg" alt="Новогодняя ёлка и санки" />
-        <img id="imgTeam" src="bg-team.jpeg" alt="Команда DEAD UNICORN" />
+        <img id="imgEmpty" src="bg-empty.jpg" alt="Новогодняя ёлка и санки" />
+        <img id="imgTeam" src="bg-team.jpg" alt="Команда DEAD UNICORN" />
         <canvas id="globeSnowCanvas" width="252" height="252"></canvas>
         <div class="glass-reflection"></div>
       </div>
